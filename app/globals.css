@@ -1,8 +1,20 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #fbf8f6;
+  --foreground: #1c1b1b;
+  --ink: #1c1b1b;
+  --muted: #6b5a54;
+  --soft: #8e7c75;
+  --accent: #a33b1f;
+  --accent-strong: #7c2b17;
+  --accent-ink: #671f10;
+  --accent-soft: #f5ddd5;
+  --border: #e7d8d1;
+  --outline: #d8c1b8;
+  --surface-muted: #f7f1ee;
+  --surface-strong: #eaded9;
+  --log: #f5f2ed;
 }
 
 @theme inline {
@@ -12,15 +24,68 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), "Hanken Grotesk", Arial, Helvetica, sans-serif;
+  font-size: 14px;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+/* ── View Transitions ───────────────────────────────────── */
+
+/* Page fade+slide for all route navigations */
+::view-transition-old(root) {
+  animation: 150ms ease-in both vt-fade reverse,
+             150ms ease-in both vt-slide-out;
+}
+::view-transition-new(root) {
+  animation: 220ms ease-out 150ms both vt-fade,
+             220ms ease-out 150ms both vt-slide-in;
+}
+
+@keyframes vt-fade {
+  from { opacity: 0; filter: blur(2px); }
+  to   { opacity: 1; filter: blur(0);   }
+}
+@keyframes vt-slide-out {
+  from { translate: 0 0; }
+  to   { translate: 0 6px; }
+}
+@keyframes vt-slide-in {
+  from { translate: 0 -6px; }
+  to   { translate: 0 0; }
+}
+
+/* Fixed elements (header/sidebar) don't animate */
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(site-header) { display: none; }
+::view-transition-new(site-header) { animation: none; }
+
+::view-transition-group(dashboard-sidebar) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(dashboard-sidebar) { display: none; }
+::view-transition-new(dashboard-sidebar) { animation: none; }
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
 }
